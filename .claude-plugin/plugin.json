@@ -1,7 +1,7 @@
 {
   "name": "anti-slop-checklist",
   "displayName": "Anti-Slop Checklist",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Audits a web UI for generic, templated AI tells in a real browser before shipping",
   "author": {
     "name": "Agung Smaraputra",
