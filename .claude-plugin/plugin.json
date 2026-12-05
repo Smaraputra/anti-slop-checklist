@@ -1,0 +1,21 @@
+{
+  "name": "anti-slop-checklist",
+  "displayName": "Anti-Slop Checklist",
+  "version": "1.0.0",
+  "description": "Audits a web UI for generic, templated AI tells in a real browser before shipping",
+  "author": {
+    "name": "Agung Smaraputra",
+    "url": "https://github.com/Smaraputra"
+  },
+  "homepage": "https://github.com/Smaraputra/anti-slop-checklist",
+  "repository": "https://github.com/Smaraputra/anti-slop-checklist",
+  "license": "MIT",
+  "keywords": [
+    "design-review",
+    "web-ui",
+    "audit",
+    "accessibility",
+    "typography",
+    "frontend"
+  ]
+}

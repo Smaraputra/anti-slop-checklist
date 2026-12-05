@@ -1,0 +1,101 @@
+<!doctype html>
+<!--
+  Regression fixture for audit.js. Every element here is deliberately wrong in one
+  specific way, so the audit should return exactly these counts:
+
+    contrast 2, focusVisible 3, iconOnlyNames 1, formLabels 1, headings 2,
+    imageAlt 1, nonNativeInteractive 1, positiveTabindex 1,
+    focusableInAriaHidden 1, horizontalOverflow 0, reducedMotion 1,
+    radiusScale.distinctLengthValues 1, contentCoverage 0
+
+  Serve this directory over HTTP (file:// blocks the script tag in some setups),
+  open the page, click a button first (pointer modality is what broke the previous
+  focus implementation), then paste audit.js and run antiSlopAudit().
+
+  The two contrast failures are the cases a naive implementation misses: text dimmed
+  with opacity, and text authored in oklch, which getComputedStyle returns verbatim
+  rather than as rgb().
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>anti-slop audit fixture</title>
+<style>
+  body { margin: 0; padding: 24px; background: #ffffff; font: 16px/1.5 system-ui; }
+
+  /* PASS case: author focus rule present */
+  .ok-focus { outline: none; }
+  .ok-focus:focus-visible { outline: 2px solid red; outline-offset: 2px; }
+
+  /* FAIL case: UA outline killed, no replacement */
+  .bad-focus { outline: none; }
+
+  /* FAIL case: ring removed inside its own focus rule. The CSSOM reports
+     outline-color: initial for the shorthand, which v3 counted as a replacement */
+  .focus-kill:focus { outline: none; }
+
+  /* PASS case: ring removed in the focus rule, replaced by a box-shadow in the same rule */
+  .focus-swap:focus { outline: none; box-shadow: 0 0 0 3px #b00020; }
+
+  /* contrast: opacity-reduced text — the v2 script reported this as passing */
+  .muted { color: #767676; opacity: 0.55; }
+
+  /* contrast: oklch — the v2 regex returned null and skipped these entirely */
+  .oklch-fail { color: oklch(0.82 0.02 250); }
+
+  /* radius: asymmetric corners, one scale step (8px) plus zeros */
+  .card { border-radius: 8px 8px 0 0; background: #f4f4f5; padding: 16px; }
+  .pill { border-radius: 9999px; }
+  .avatar { border-radius: 50%; width: 40px; height: 40px; background: #ddd; }
+
+  /* touch targets */
+  .tiny-btn { width: 20px; height: 20px; padding: 0; }
+  .mid-btn  { width: 32px; height: 32px; padding: 0; }
+  .big-btn  { width: 48px; height: 48px; padding: 0; }
+
+  /* off-scale spacing */
+  .off-scale { margin-top: 7px; padding-left: 13px; }
+</style>
+</head>
+<body>
+  <h1>Fixture</h1>
+  <h1>Second h1 (defect)</h1>
+  <h4>Skipped from h1 to h4 (defect)</h4>
+
+  <p class="muted">Muted paragraph at opacity 0.55 — should fail contrast.</p>
+  <p class="oklch-fail">Light oklch text on white — should fail contrast, not be skipped.</p>
+
+  <p>Body text with an <a href="#inline">inline link</a> in the middle of a sentence, which must not be reported as an undersized touch target.</p>
+
+  <button class="ok-focus">Has focus style</button>
+  <button class="bad-focus">No focus style</button>
+  <a class="bad-focus" href="#nofocus">Link with no focus style</a>
+  <button class="focus-kill">Ring removed in its own focus rule</button>
+  <button class="focus-swap">Ring swapped for a shadow</button>
+
+  <p class="off-scale">Off-scale spacing.</p>
+
+  <div class="card">Card with only top corners rounded</div>
+  <button class="pill ok-focus">Pill</button>
+  <div class="avatar"></div>
+
+  <button class="tiny-btn ok-focus"><svg width="12" height="12" aria-hidden="true"><rect width="12" height="12"/></svg></button>
+  <button class="mid-btn ok-focus" aria-label="Medium action"></button>
+  <button class="big-btn ok-focus" aria-label="Large action"></button>
+
+  <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" width="10" height="10">
+  <img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" width="10" height="10" alt="">
+
+  <input type="text" placeholder="Unlabelled — placeholder is not a label">
+  <label for="named">Labelled</label><input id="named" type="text">
+
+  <div onclick="void 0">Div with onclick, no role or tabindex</div>
+  <span tabindex="3">Positive tabindex</span>
+
+  <div aria-hidden="true">
+    <button class="ok-focus">Focusable inside aria-hidden</button>
+  </div>
+
+  <div style="transition: opacity 200ms ease-out; opacity: 1;">Animated element, and no reduced-motion block exists.</div>
+</body>
+</html>
